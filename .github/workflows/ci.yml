@@ -15,6 +15,7 @@ concurrency:
 jobs:
   lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -23,19 +24,15 @@ jobs:
           node-version: 24.x
           cache: npm
       - run: npm ci --ignore-scripts
-      - name: Install actionlint
-        shell: bash
-        run: |
-          mkdir -p "$RUNNER_TEMP/actionlint"
-          bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/914e7df21a07ef503a81201c76d2b11c789d3fca/scripts/download-actionlint.bash) \
-            1.7.12 "$RUNNER_TEMP/actionlint"
-          echo "$RUNNER_TEMP/actionlint" >> "$GITHUB_PATH"
-      - run: actionlint
+      - uses: jdx/arbitre@5af0583c9b2d2fa84da88c0fa459e941abdee12b # v3.2.0
+        with:
+          strict-exit: true
       - run: npm run lint
 
   test:
     name: Test parser (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     env:
       # parser-test-action runs `npm ci` to get tree-sitter-bash's grammar.js.
       # Skip this package's install script, which builds the unused Node addon
@@ -62,6 +59,7 @@ jobs:
   queries:
     name: Check queries
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -89,6 +87,7 @@ jobs:
   examples:
     name: Parse example Bats suites
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
