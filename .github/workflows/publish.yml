@@ -38,6 +38,7 @@ jobs:
   check:
     name: Check release metadata
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       version: ${{ steps.version.outputs.version }}
 
@@ -52,6 +53,7 @@ jobs:
     name: Build Wasm
     needs: check
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -70,6 +72,7 @@ jobs:
     name: Build Node.js binary (${{ matrix.os }})
     needs: check
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     strategy:
       matrix:
         os:
@@ -85,7 +88,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24.x
-          cache: npm
+          package-manager-cache: false
       - run: npm ci --ignore-scripts
       # A Node-API build, so one binary per platform serves every Node.js version.
       - run: npx prebuildify --target 20.19.5
@@ -99,6 +102,7 @@ jobs:
     name: Pack npm package
     needs: [check, build-wasm, build-node]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -129,6 +133,8 @@ jobs:
       - name: Smoke-test the packed tarball
         env:
           VERSION: ${{ needs.check.outputs.version }}
+        # Smoke test installs the freshly packed tarball with tree-sitter in a temp dir.
+        # arbitre ignore=adhoc-packages
         run: |
           smoke_dir=$(mktemp -d)
           npm install --prefix "$smoke_dir" --no-audit --no-fund \
@@ -155,6 +161,7 @@ jobs:
     name: Package Rust crate
     needs: check
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -165,6 +172,7 @@ jobs:
     name: Build Python source distribution
     needs: check
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -179,6 +187,7 @@ jobs:
     name: Build Python wheel (${{ matrix.os }})
     needs: check
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       matrix:
         os:
@@ -207,6 +216,7 @@ jobs:
     if: github.event_name == 'push'
     needs: [check, pack-npm, package-crate, build-sdist, build-wheels]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment:
       name: npm
       url: https://www.npmjs.com/package/tree-sitter-bats
@@ -254,6 +264,7 @@ jobs:
     if: github.event_name == 'push'
     needs: [check, pack-npm, package-crate, build-sdist, build-wheels]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment:
       name: crates
       url: https://crates.io/crates/tree-sitter-bats
@@ -286,6 +297,7 @@ jobs:
     if: github.event_name == 'push'
     needs: [check, pack-npm, package-crate, build-sdist, build-wheels]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment:
       name: pypi
       url: https://pypi.org/project/tree-sitter-bats/
@@ -308,6 +320,7 @@ jobs:
     if: github.event_name == 'push'
     needs: [check, publish-npm, publish-crate, publish-pypi]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
       id-token: write
