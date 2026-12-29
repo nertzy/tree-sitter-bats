@@ -110,6 +110,7 @@ Worked around:
 
 - A `[ ... ]` test, later commands with a redirect, and a following `[ ... ]` merge into one `test_command` without an `ERROR` node ([tree-sitter-bash#316](https://github.com/tree-sitter/tree-sitter-bash/issues/316)). Here a redirect inside single brackets, as in `[ ! command -v go &>/dev/null ]`, must be a command with single-word redirect targets followed by `]`, and the separate-statements parse wins any remaining ambiguity.
 - A herestring after a file or heredoc redirect, as in `cat > file <<<"text"`, produces an `ERROR` ([tree-sitter-bash#232](https://github.com/tree-sitter/tree-sitter-bash/issues/232), [#282](https://github.com/tree-sitter/tree-sitter-bash/issues/282)). Here a herestring may follow the first file or heredoc redirect; a herestring before it still belongs to the command.
+- A non-ASCII code point after `{` or `{<digits>..` passes a Unicode code point to C's `isdigit`, which can read out of bounds ([tree-sitter-bash#361](https://github.com/tree-sitter/tree-sitter-bash/issues/361)). Here `brace_start` checks ASCII digits `'0'` through `'9'` directly.
 
 Not yet worked around:
 

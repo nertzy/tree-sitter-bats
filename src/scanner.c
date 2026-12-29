@@ -1,13 +1,13 @@
 // Copied from tree-sitter-bash 0.25.1 (src/scanner.c), MIT License,
 // Copyright (c) 2017 Max Brunsfeld. Besides the exported function names, it
-// differs only by TEST_MARKER_COMMENT_START and scan_test_marker_comment_start;
-// keep the rest in sync with the tree-sitter-bash version in package.json.
+// differs only by TEST_MARKER_COMMENT_START, scan_test_marker_comment_start,
+// and the ASCII digit check in brace_start; keep the rest in sync with the
+// tree-sitter-bash version in package.json.
 
 #include "tree_sitter/array.h"
 #include "tree_sitter/parser.h"
 
 #include <assert.h>
-#include <ctype.h>
 #include <string.h>
 #include <wctype.h>
 
@@ -75,6 +75,10 @@ static inline void advance(TSLexer *lexer) { lexer->advance(lexer, false); }
 static inline void skip(TSLexer *lexer) { lexer->advance(lexer, true); }
 
 static inline bool in_error_recovery(const bool *valid_symbols) { return valid_symbols[ERROR_RECOVERY]; }
+
+// lexer->lookahead is a Unicode code point, which is out of range for ctype's
+// isdigit; Bash numeric brace ranges accept ASCII digits only.
+static inline bool is_ascii_digit(int32_t c) { return c >= '0' && c <= '9'; }
 
 static inline void reset_string(String *string) {
     if (string->size > 0) {
@@ -1201,7 +1205,7 @@ brace_start:
         advance(lexer);
         lexer->mark_end(lexer);
 
-        while (isdigit(lexer->lookahead)) {
+        while (is_ascii_digit(lexer->lookahead)) {
             advance(lexer);
         }
 
@@ -1215,7 +1219,7 @@ brace_start:
         }
         advance(lexer);
 
-        while (isdigit(lexer->lookahead)) {
+        while (is_ascii_digit(lexer->lookahead)) {
             advance(lexer);
         }
 
