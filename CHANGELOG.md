@@ -4,6 +4,8 @@ Notable changes to `tree-sitter-bats` are documented here.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-29
+
 ### Fixed
 
 - Fixed an out-of-bounds read in the external scanner when scanning `{` or `{<digits>..` followed by a non-ASCII Unicode code point ([tree-sitter-bash#361](https://github.com/tree-sitter/tree-sitter-bash/issues/361)).
