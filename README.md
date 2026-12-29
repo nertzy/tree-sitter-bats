@@ -1,6 +1,9 @@
 # tree-sitter-bats
 
 [![CI][ci]](https://github.com/nertzy/tree-sitter-bats/actions/workflows/ci.yml)
+[![crates][crates]](https://crates.io/crates/tree-sitter-bats)
+[![npm][npm]](https://www.npmjs.com/package/tree-sitter-bats)
+[![pypi][pypi]](https://pypi.org/project/tree-sitter-bats)
 
 [Bats](https://github.com/bats-core/bats-core) (Bash Automated Testing System) grammar for [tree-sitter](https://github.com/tree-sitter/tree-sitter), extending [tree-sitter-bash](https://github.com/tree-sitter/tree-sitter-bash).
 
@@ -140,3 +143,6 @@ Requires the tree-sitter CLI 0.27.1 (pinned in `package.json` and CI), Node.js, 
 MIT. See [LICENSE](LICENSE).
 
 [ci]: https://img.shields.io/github/actions/workflow/status/nertzy/tree-sitter-bats/ci.yml?logo=github&label=CI
+[npm]: https://img.shields.io/npm/v/tree-sitter-bats?logo=npm
+[crates]: https://img.shields.io/crates/v/tree-sitter-bats?logo=rust
+[pypi]: https://img.shields.io/pypi/v/tree-sitter-bats?logo=pypi&logoColor=ffd242
