@@ -4,6 +4,13 @@ Notable changes to `tree-sitter-bats` are documented here.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-30
+
+### Added
+
+- Added `tag_directive` and `tag` nodes for `# bats file_tags=...` and `# bats test_tags=...` comment directives, validated against Bats tag rules so malformed or trailing comments stay plain `comment` nodes.
+- Highlighted tag directive keywords as `@keyword.directive` and tag names as `@label` in `queries/highlights.scm` and `queries/neovim/highlights.scm`.
+
 ## [0.2.1] - 2026-12-29
 
 ### Fixed
