@@ -1,8 +1,9 @@
 // Copied from tree-sitter-bash 0.25.1 (src/scanner.c), MIT License,
 // Copyright (c) 2017 Max Brunsfeld. Besides the exported function names, it
-// differs only by TEST_MARKER_COMMENT_START, scan_test_marker_comment_start,
-// and the ASCII digit check in brace_start; keep the rest in sync with the
-// tree-sitter-bash version in package.json.
+// differs only by the Bats comment-directive tokens and scanners
+// (TEST_MARKER_COMMENT_START, TAG_DIRECTIVE_*), and the ASCII digit check in
+// brace_start; keep the rest in sync with the tree-sitter-bash version in
+// package.json.
 
 #include "tree_sitter/array.h"
 #include "tree_sitter/parser.h"
@@ -42,6 +43,12 @@ enum TokenType {
     ESAC,
     ERROR_RECOVERY,
     TEST_MARKER_COMMENT_START,
+    TAG_DIRECTIVE_START,
+    TAG_DIRECTIVE_BATS,
+    TAG_DIRECTIVE_FILE_TAGS,
+    TAG_DIRECTIVE_TEST_TAGS,
+    TAG,
+    TAG_COMMA,
 };
 
 typedef Array(char) String;
@@ -386,7 +393,138 @@ static bool scan_test_marker_comment_start(TSLexer *lexer) {
     return true;
 }
 
+static inline bool is_tag_char(int32_t c) {
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_' ||
+           c == ':';
+}
+
+static bool match_literal(TSLexer *lexer, const char *literal) {
+    for (const char *c = literal; *c; c++) {
+        if (lexer->lookahead != *c) {
+            return false;
+        }
+        advance(lexer);
+    }
+    return true;
+}
+
+static bool at_eol(TSLexer *lexer) {
+    if (lexer->lookahead == '\r') {
+        advance(lexer);
+        return lexer->lookahead == '\n';
+    }
+    return lexer->lookahead == '\n' || lexer->eof(lexer);
+}
+
+// Match the `#` and blanks of a `# bats file_tags=...` or `# bats test_tags=...`
+// directive at the start of a line. The token stops before `bats`; reading on
+// to the end of the line validates the directive so malformed lines stay plain
+// comments. Follows bats-preprocess:
+//   ^[[:blank:]]*#[[:blank:]]*bats[[:blank:]]+(file|test)_tags= *(<tag>( *, *<tag>)*)? *$
+static bool scan_tag_directive_start(TSLexer *lexer) {
+    advance(lexer);
+    while (is_blank(lexer->lookahead)) {
+        advance(lexer);
+    }
+    lexer->mark_end(lexer);
+    if (!match_literal(lexer, "bats") || !is_blank(lexer->lookahead)) {
+        return false;
+    }
+    while (is_blank(lexer->lookahead)) {
+        advance(lexer);
+    }
+    if (lexer->lookahead == 'f') {
+        if (!match_literal(lexer, "file_tags=")) {
+            return false;
+        }
+    } else if (lexer->lookahead == 't') {
+        if (!match_literal(lexer, "test_tags=")) {
+            return false;
+        }
+    } else {
+        return false;
+    }
+    while (lexer->lookahead == ' ') {
+        advance(lexer);
+    }
+    if (is_tag_char(lexer->lookahead)) {
+        for (;;) {
+            while (is_tag_char(lexer->lookahead)) {
+                advance(lexer);
+            }
+            while (lexer->lookahead == ' ') {
+                advance(lexer);
+            }
+            if (lexer->lookahead != ',') {
+                break;
+            }
+            advance(lexer);
+            while (lexer->lookahead == ' ') {
+                advance(lexer);
+            }
+            if (!is_tag_char(lexer->lookahead)) {
+                return false;
+            }
+        }
+    }
+    if (!at_eol(lexer)) {
+        return false;
+    }
+    lexer->result_symbol = TAG_DIRECTIVE_START;
+    return true;
+}
+
 static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
+    if (!in_error_recovery(valid_symbols)) {
+        if (valid_symbols[TAG_DIRECTIVE_BATS] && match_literal(lexer, "bats")) {
+            lexer->mark_end(lexer);
+            lexer->result_symbol = TAG_DIRECTIVE_BATS;
+            return true;
+        }
+        if (valid_symbols[TAG_DIRECTIVE_FILE_TAGS] || valid_symbols[TAG_DIRECTIVE_TEST_TAGS]) {
+            while (is_blank(lexer->lookahead)) {
+                skip(lexer);
+            }
+            if (valid_symbols[TAG_DIRECTIVE_FILE_TAGS] && match_literal(lexer, "file_tags")) {
+                lexer->mark_end(lexer);
+                lexer->result_symbol = TAG_DIRECTIVE_FILE_TAGS;
+                return true;
+            }
+            if (valid_symbols[TAG_DIRECTIVE_TEST_TAGS] && match_literal(lexer, "test_tags")) {
+                lexer->mark_end(lexer);
+                lexer->result_symbol = TAG_DIRECTIVE_TEST_TAGS;
+                return true;
+            }
+            return false;
+        }
+        if (valid_symbols[TAG]) {
+            while (lexer->lookahead == ' ') {
+                skip(lexer);
+            }
+            if (is_tag_char(lexer->lookahead)) {
+                while (is_tag_char(lexer->lookahead)) {
+                    advance(lexer);
+                }
+                lexer->mark_end(lexer);
+                lexer->result_symbol = TAG;
+                return true;
+            }
+            return false;
+        }
+        if (valid_symbols[TAG_COMMA]) {
+            while (lexer->lookahead == ' ') {
+                skip(lexer);
+            }
+            if (lexer->lookahead == ',') {
+                advance(lexer);
+                lexer->mark_end(lexer);
+                lexer->result_symbol = TAG_COMMA;
+                return true;
+            }
+            return false;
+        }
+    }
+
     // Bats needs at least one blank between the `{` and the `#`.
     if (valid_symbols[TEST_MARKER_COMMENT_START] && !in_error_recovery(valid_symbols) && is_blank(lexer->lookahead)) {
         while (is_blank(lexer->lookahead)) {
@@ -394,6 +532,23 @@ static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
         }
         if (lexer->lookahead == '#') {
             return scan_test_marker_comment_start(lexer);
+        }
+    }
+
+    // Bats tag directives must start a line (after optional blanks).
+    if (valid_symbols[TAG_DIRECTIVE_START] && !in_error_recovery(valid_symbols)) {
+        bool at_line_start = lexer->get_column(lexer) == 0;
+        while (iswspace(lexer->lookahead)) {
+            if (lexer->lookahead == '\n') {
+                if (valid_symbols[NEWLINE]) {
+                    break;
+                }
+                at_line_start = true;
+            }
+            skip(lexer);
+        }
+        if (at_line_start && lexer->lookahead == '#') {
+            return scan_tag_directive_start(lexer);
         }
     }
 

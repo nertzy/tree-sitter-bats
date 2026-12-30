@@ -1,0 +1,106 @@
+================================================================================
+File and test tag directives
+================================================================================
+
+# bats file_tags=slow
+# bats test_tags=network, api
+@test "fetches" {
+  true
+}
+
+--------------------------------------------------------------------------------
+
+(program
+  (tag_directive
+    (tag))
+  (tag_directive
+    (tag)
+    (tag))
+  (test_block
+    (test_name
+      (string
+        (string_content)))
+    (compound_statement
+      (command
+        (command_name
+          (word))))))
+
+================================================================================
+Tags with colons, dashes, underscores, and spaces
+================================================================================
+
+  #bats  test_tags= test:trim , bats:focus , a-1_b
+
+--------------------------------------------------------------------------------
+
+(program
+  (tag_directive
+    (tag)
+    (tag)
+    (tag)))
+
+================================================================================
+Empty tag directive clears tags
+================================================================================
+
+# bats file_tags=
+# bats test_tags=
+@test "untagged" {
+  true
+}
+
+--------------------------------------------------------------------------------
+
+(program
+  (tag_directive)
+  (tag_directive)
+  (test_block
+    (test_name
+      (string
+        (string_content)))
+    (compound_statement
+      (command
+        (command_name
+          (word))))))
+
+================================================================================
+Invalid and non-leading tag directives stay comments
+================================================================================
+
+# bats file_tags=,bc
+# bats test_tags=a+b
+# bats test_tags=a,
+# bats test_tags=a b
+true # bats test_tags=foo
+
+--------------------------------------------------------------------------------
+
+(program
+  (comment)
+  (comment)
+  (comment)
+  (comment)
+  (command
+    (command_name
+      (word)))
+  (comment))
+
+================================================================================
+Bash commands and variables named bats or test_tags are unaffected
+================================================================================
+
+test_tags=(a b)
+bats test.bats
+
+--------------------------------------------------------------------------------
+
+(program
+  (variable_assignment
+    (variable_name)
+    (array
+      (word)
+      (word)))
+  (command
+    (command_name
+      (word))
+    (word)))

@@ -766,6 +766,10 @@
           "named": true
         },
         {
+          "type": "tag_directive",
+          "named": true
+        },
+        {
           "type": "test_block",
           "named": true
         },
@@ -1119,6 +1123,10 @@
           "named": true
         },
         {
+          "type": "tag_directive",
+          "named": true
+        },
+        {
           "type": "test_block",
           "named": true
         },
@@ -1243,6 +1251,10 @@
         },
         {
           "type": "subshell",
+          "named": true
+        },
+        {
+          "type": "tag_directive",
           "named": true
         },
         {
@@ -1487,6 +1499,10 @@
           "named": true
         },
         {
+          "type": "tag_directive",
+          "named": true
+        },
+        {
           "type": "test_block",
           "named": true
         },
@@ -1574,6 +1590,10 @@
           "named": true
         },
         {
+          "type": "tag_directive",
+          "named": true
+        },
+        {
           "type": "test_block",
           "named": true
         },
@@ -1658,6 +1678,10 @@
         },
         {
           "type": "subshell",
+          "named": true
+        },
+        {
+          "type": "tag_directive",
           "named": true
         },
         {
@@ -2315,6 +2339,10 @@
             "named": true
           },
           {
+            "type": "tag_directive",
+            "named": true
+          },
+          {
             "type": "test_block",
             "named": true
           },
@@ -2511,6 +2539,10 @@
             "named": true
           },
           {
+            "type": "tag_directive",
+            "named": true
+          },
+          {
             "type": "test_block",
             "named": true
           },
@@ -2602,6 +2634,10 @@
           "named": true
         },
         {
+          "type": "tag_directive",
+          "named": true
+        },
+        {
           "type": "test_block",
           "named": true
         },
@@ -2686,6 +2722,10 @@
         },
         {
           "type": "subshell",
+          "named": true
+        },
+        {
+          "type": "tag_directive",
           "named": true
         },
         {
@@ -2849,6 +2889,10 @@
           "named": true
         },
         {
+          "type": "tag_directive",
+          "named": true
+        },
+        {
           "type": "test_block",
           "named": true
         },
@@ -2974,6 +3018,10 @@
           "named": true
         },
         {
+          "type": "tag_directive",
+          "named": true
+        },
+        {
           "type": "test_block",
           "named": true
         },
@@ -3062,6 +3110,10 @@
           "named": true
         },
         {
+          "type": "tag_directive",
+          "named": true
+        },
+        {
           "type": "test_block",
           "named": true
         },
@@ -3146,6 +3198,10 @@
           },
           {
             "type": "subshell",
+            "named": true
+          },
+          {
+            "type": "tag_directive",
             "named": true
           },
           {
@@ -3405,6 +3461,10 @@
           "named": true
         },
         {
+          "type": "tag_directive",
+          "named": true
+        },
+        {
           "type": "test_block",
           "named": true
         },
@@ -3426,6 +3486,36 @@
         },
         {
           "type": "while_statement",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "tag_directive",
+    "named": true,
+    "fields": {
+      "kind": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "file_tags",
+            "named": false
+          },
+          {
+            "type": "test_tags",
+            "named": false
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "tag",
           "named": true
         }
       ]
@@ -3944,6 +4034,10 @@
             "named": true
           },
           {
+            "type": "tag_directive",
+            "named": true
+          },
+          {
             "type": "test_block",
             "named": true
           },
@@ -4349,6 +4443,10 @@
     "named": true
   },
   {
+    "type": "bats",
+    "named": false
+  },
+  {
     "type": "case",
     "named": false
   },
@@ -4396,6 +4494,10 @@
   {
     "type": "file_descriptor",
     "named": true
+  },
+  {
+    "type": "file_tags",
+    "named": false
   },
   {
     "type": "for",
@@ -4458,8 +4560,16 @@
     "named": true
   },
   {
+    "type": "tag",
+    "named": true
+  },
+  {
     "type": "test_operator",
     "named": true
+  },
+  {
+    "type": "test_tags",
+    "named": false
   },
   {
     "type": "then",

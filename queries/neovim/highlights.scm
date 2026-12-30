@@ -3,6 +3,17 @@
 ; `name() { # @test` marks a function that Bats runs as a test
 (test_marker_comment) @comment
 
+(tag_directive) @comment
+
+(tag_directive
+  [
+    "bats"
+    "file_tags"
+    "test_tags"
+  ] @keyword.directive)
+
+(tag) @label
+
 "@test" @keyword.function
 
 (test_name

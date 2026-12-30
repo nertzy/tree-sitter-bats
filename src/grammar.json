@@ -94,6 +94,10 @@
           "name": "test_block"
         },
         {
+          "type": "SYMBOL",
+          "name": "tag_directive"
+        },
+        {
           "type": "CHOICE",
           "members": [
             {
@@ -7093,6 +7097,93 @@
         }
       ]
     },
+    "tag_directive": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_tag_directive_start"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_tag_directive_bats"
+          },
+          "named": false,
+          "value": "bats"
+        },
+        {
+          "type": "FIELD",
+          "name": "kind",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_tag_directive_file_tags"
+                },
+                "named": false,
+                "value": "file_tags"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_tag_directive_test_tags"
+                },
+                "named": false,
+                "value": "test_tags"
+              }
+            ]
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "="
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "tag"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_tag_comma"
+                        },
+                        "named": false,
+                        "value": ","
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "tag"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        }
+      ]
+    },
     "_test_body": {
       "type": "SEQ",
       "members": [
@@ -7394,6 +7485,30 @@
     {
       "type": "SYMBOL",
       "name": "_test_marker_comment_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_tag_directive_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_tag_directive_bats"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_tag_directive_file_tags"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_tag_directive_test_tags"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "tag"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_tag_comma"
     }
   ],
   "inline": [

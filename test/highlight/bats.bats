@@ -1,7 +1,21 @@
 #!/usr/bin/env bats
 # <- keyword.directive
-# bats file_tags=slow
+# bats file_tags=slow, bats:focus
 # <- comment
+# ^ keyword.directive
+#      ^ keyword.directive
+#               ^ operator
+#                ^ label
+#                    ^ operator
+#                      ^ label
+# bats test_tags=network, api
+# <- comment
+# ^ keyword.directive
+#      ^ keyword.directive
+#               ^ operator
+#                ^ label
+#                       ^ operator
+#                         ^ label
 #! not an interpreter line
 # <- comment
 
