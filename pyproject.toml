@@ -1,6 +1,6 @@
 [build-system]
 build-backend = "setuptools.build_meta"
-requires = [ "setuptools>=62.4.0", "wheel" ]
+requires = [ "setuptools>=77.0.3", "wheel" ]
 
 [project]
 authors = [ { email = "git@nertzy.com", name = "Grant Hutchins" } ]
@@ -12,7 +12,8 @@ classifiers = [
 ]
 description = "Bats (Bash Automated Testing System) grammar for tree-sitter, extending tree-sitter-bash."
 keywords = [ "incremental", "parsing", "tree-sitter", "bats" ]
-license.text = "MIT"
+license = "MIT"
+license-files = [ "LICENSE" ]
 name = "tree-sitter-bats"
 readme = "README.md"
 requires-python = ">=3.10"
