@@ -1,6 +1,6 @@
 LANGUAGE_NAME := tree-sitter-bats
 HOMEPAGE_URL := https://github.com/nertzy/tree-sitter-bats
-VERSION := 0.2.1
+VERSION := 0.3.0
 DESCRIPTION := Bats (Bash Automated Testing System) grammar for tree-sitter, extending tree-sitter-bash.
 
 # repository
