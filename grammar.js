@@ -14,11 +14,20 @@ export default grammar(bash, {
 
   // The scanner recognizes the start of a test marker comment, which needs to
   // see the rest of its line.
-  externals: ($, original) => original.concat($._test_marker_comment_start),
+  externals: ($, original) => original.concat(
+    $._test_marker_comment_start,
+    $._tag_directive_start,
+    $._tag_directive_bats,
+    $._tag_directive_file_tags,
+    $._tag_directive_test_tags,
+    $.tag,
+    $._tag_comma,
+  ),
 
   rules: {
     _statement_not_subshell: ($, original) => choice(
       $.test_block,
+      $.tag_directive,
       original,
     ),
 
@@ -69,6 +78,21 @@ export default grammar(bash, {
 
     // The `#` and blanks come from the scanner, so `@test` is its own token.
     test_marker_comment: $ => seq($._test_marker_comment_start, '@test'),
+
+    // `# bats file_tags=...` and `# bats test_tags=...`; scanner validates the line.
+    tag_directive: $ => seq(
+      $._tag_directive_start,
+      alias($._tag_directive_bats, 'bats'),
+      field('kind', choice(
+        alias($._tag_directive_file_tags, 'file_tags'),
+        alias($._tag_directive_test_tags, 'test_tags'),
+      )),
+      '=',
+      optional(seq(
+        $.tag,
+        repeat(seq(alias($._tag_comma, ','), $.tag)),
+      )),
+    ),
 
     _test_body: $ => seq(
       '{',

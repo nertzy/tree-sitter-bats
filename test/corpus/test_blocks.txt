@@ -168,7 +168,8 @@ teardown() {
 
 (program
   (comment)
-  (comment)
+  (tag_directive
+    (tag))
   (command
     (command_name
       (word))
@@ -186,7 +187,8 @@ teardown() {
         (string
           (simple_expansion
             (variable_name))))))
-  (comment)
+  (tag_directive
+    (tag))
   (test_block
     (test_name
       (string
