@@ -48,7 +48,7 @@ jobs:
       - uses: tree-sitter/setup-action/cli@faab9a23fa6195da0f1cf868219cc1e89f238d3d # v2
         with:
           # Keep in sync with the exact tree-sitter-cli version in package.json.
-          tree-sitter-ref: v0.27.1
+          tree-sitter-ref: v0.27.3
       - uses: tree-sitter/parser-test-action@92e35c06b51ea26c80ffbd3cc8d9286d9110df17 # v3
         with:
           generate: true
@@ -66,7 +66,7 @@ jobs:
       - uses: tree-sitter/setup-action/cli@faab9a23fa6195da0f1cf868219cc1e89f238d3d # v2
         with:
           # Keep in sync with the exact tree-sitter-cli version in package.json.
-          tree-sitter-ref: v0.27.1
+          tree-sitter-ref: v0.27.3
       # ts_query_ls checks the queries against the parser built into the repo root.
       - run: tree-sitter build
       - name: Install ts_query_ls
@@ -94,7 +94,7 @@ jobs:
       - uses: tree-sitter/setup-action/cli@faab9a23fa6195da0f1cf868219cc1e89f238d3d # v2
         with:
           # Keep in sync with the exact tree-sitter-cli version in package.json.
-          tree-sitter-ref: v0.27.1
+          tree-sitter-ref: v0.27.3
       - run: script/fetch-examples
       # The Rust binding test checks highlight captures on the fetched suites.
       - run: cargo test test_highlights_capture_each_node_once
